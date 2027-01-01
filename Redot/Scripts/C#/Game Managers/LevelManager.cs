@@ -17,33 +17,35 @@ public partial class LevelManager : Node2D { // AI Assistance was used, just to 
 	private float playerOffset;
 
 	public override void _Ready() {
+		doorInstances = new Dictionary<string, Vector2>(); // Creates a dictionary of undetermined size (number of doors will determine size).
+		spawnInstances = new Dictionary<string, Vector2>(); // Creates a dictionary of undetermined size (number of spawns declared per level).
 		playerHeight = playerReference.playerCollision.Shape;
 		if(playerHeight is CapsuleShape2D capsuleCollision) playerOffset = capsuleCollision.Height * 0.5f;
+		SetCharacterSpawn();
 	}
 	
 	public override void _EnterTree() {
-		doorInstances = spawnInstances = new Dictionary<string, Vector2>(); // Creates a dictionary of undetermined size (number of doors/spawns will determine size).
 		singletonReference = GetNode<GlobalData>("/root/GlobalData");
 		sceneManager = GetNode<SceneManager>("/root/SceneManager");
 		playerReference = singletonReference.playerReference;
 		doorScript = singletonReference.doorScript;
 		singletonReference.levelManager = this;
-		SetCharacterSpawn();
+		// SetCharacterSpawn();
 	}
 
 	public void SetCharacterSpawn() {
-		GD.Print(spawnStorage.GetChildCount());
 		foreach(Node2D nodeChild in spawnStorage.GetChildren()) {
-			if(nodeChild is DoorScript doorNode && !doorInstances.ContainsKey(doorNode.Name)) { // Looks for Node with a Door Script Type.
-				doorInstances.Add(doorNode.entranceID, doorNode.GlobalPosition); // Adds the corresponding DoorIDs and location per door.		
-			} else if(nodeChild is SpawnLocation spawnNode && !spawnInstances.ContainsKey(spawnNode.Name)) { // Looks for Node with a Spawn Script Type
-				// if(doorNode.entranceID == sceneManager.previousDoorID) playerReference.GlobalPosition = new Vector2(doorNode.GlobalPosition.X, doorNode.GlobalPosition.Y + playerOffset);
+			if(nodeChild is DoorScript doorNode /*&& !doorInstances.ContainsKey(doorNode.Name)*/) { // Looks for Node with a Door Script Type.
+				doorInstances.Add(doorNode.entranceID, doorNode.GlobalPosition); // Adds the corresponding DoorIDs and location per door.
+				// GD.Print(string.Join(", ", doorInstances.Keys));
+			} else if(nodeChild is SpawnLocation spawnNode /*&& !spawnInstances.ContainsKey(spawnNode.Name)*/) { // Looks for Node with a Spawn Script Type
 				spawnInstances.Add(spawnNode.entranceID, spawnNode.GlobalPosition); // Adds the corresponding DoorIDs and location per door.
-			}
+				// GD.Print(string.Join(", ", spawnInstances.Keys));
+			} 
 		}
-
-		GD.Print("Numbers of doors in " + GetTree().CurrentScene.Name + " has " + doorInstances.Keys.Count + " doors.");
-		GD.Print(GetTree().CurrentScene.Name + " has " + spawnInstances.Keys.Count + "spawn points.");	
+		
+		GD.Print(sceneManager. GetTree().CurrentScene.Name + " has " + doorInstances.Count + " doors.");
+		GD.Print(GetTree().CurrentScene.Name + " has " + spawnInstances.Count + " spawn-points.");
 		
 		if(doorInstances.ContainsKey(doorScript.entranceID) && doorInstances.Keys != null) { 
 			playerReference.GlobalPosition = doorInstances[doorScript.entranceID]; // new Vector2(doorScript.GlobalPosition.X, doorScript.GlobalPosition.Y + playerOffset);
